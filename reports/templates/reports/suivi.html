@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-5">
+
+    <h2 class="mb-4 text-center">Suivi de dossier</h2>
+
+    <!-- Formulaire de recherche -->
+    <form method="GET" class="mb-4">
+        <div class="input-group">
+            <input type="text" name="code_dossier" class="form-control"
+                   placeholder="Entrez votre code dossier" required>
+            <button class="btn btn-primary" type="submit">Rechercher</button>
+        </div>
+    </form>
+
+    <!-- Message d'erreur -->
+    {% if erreur %}
+        <div class="alert alert-danger">{{ erreur }}</div>
+    {% endif %}
+
+    <!-- Résultat -->
+    {% if dossier %}
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h4 class="card-title">Informations du dossier</h4>
+                <p><strong>Nom :</strong> {{ dossier.nom }}</p>
+                <p><strong>Prénom :</strong> {{ dossier.prenom }}</p>
+                <p><strong>Numéro :</strong> {{ dossier.numero }}</p>
+                <p><strong>IMEI :</strong> {{ dossier.imei }}</p>
+                <p><strong>Email :</strong> {{ dossier.email }}</p>
+                <p><strong>Code dossier :</strong> {{ dossier.code_dossier }}</p>
+
+                <p><strong>Statut :</strong>
+                    {% if dossier.statut == "en_attente" %}
+                        <span class="badge bg-secondary">En attente</span>
+                    {% elif dossier.statut == "valide" %}
+                        <span class="badge bg-success">Validé</span>
+                    {% elif dossier.statut == "en_cours" %}
+                        <span class="badge bg-warning text-dark">En cours (Police)</span>
+                    {% elif dossier.statut == "traite" %}
+                        <span class="badge bg-primary">Traité</span>
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+    {% endif %}
+
+</div>
+{% endblock %}

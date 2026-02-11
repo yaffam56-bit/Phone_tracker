@@ -1,0 +1,177 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2 class="mb-4">Tableau de bord - ADMIN</h2>
+
+    <table class="table table-bordered table-striped">
+        <thead class="table-dark">
+            <tr>
+                <th>Nom</th>
+                <th>Prénom</th>
+                <th>Numéro</th>
+                <th>IMEI</th>
+                <th>Email</th>
+                <th>Code dossier</th>
+                <th>Statut</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for d in dossiers %}
+            <tr>
+                <td>{{ d.nom }}</td>
+                <td>{{ d.prenom }}</td>
+                <td>{{ d.numero }}</td>
+                <td>{{ d.imei }}</td>
+                <td>{{ d.email }}</td>
+                <td>{{ d.code_dossier }}</td>
+
+                <td>
+                    {% include "components/status_badge.html" %}
+                </td>
+
+                <td>
+                    {% if d.statut == "en_attente" %}
+                        <a href="{% url 'valider_employe' d.id %}" class="btn btn-success btn-sm">Valider</a>
+
+                    {% elif d.statut == "valide" %}
+                        <a href="{% url 'transmettre_police' d.id %}" class="btn btn-primary btn-sm">Transmettre police</a>
+
+                    {% elif d.statut == "en_cours" %}
+                        <a href="{% url 'marquer_traite' d.id %}" class="btn btn-warning btn-sm">Marquer traité</a>
+
+                    {% else %}
+                        <span class="text-muted">Aucune action</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
+<form method="GET" class="mb-3">
+    <div class="input-group">
+        <input type="text" name="q" class="form-control"
+               placeholder="Rechercher par nom, IMEI, numéro, code..."
+               value="{{ query|default:'' }}">
+        <button class="btn btn-outline-primary" type="submit">Rechercher</button>
+    </div>
+</form>
+<a href="{% url 'export_pdf' d.id %}" class="btn btn-outline-secondary btn-sm">PDF</a>
+<a href="/admin-panel/stats/" class="btn btn-primary mb-3">Voir les statistiques</a>
+<a href="{% url 'stats_dashboard' %}" class="btn btn-primary mb-3">
+    Voir les statistiques
+</a>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<div class="row mt-4">
+
+    <!-- Graphique en barres -->
+    <div class="col-md-6">
+        <h4>Statistiques par statut</h4>
+        <canvas id="barChart"></canvas>
+    </div>
+
+    <!-- Graphique donut -->
+    <div class="col-md-6">
+        <h4>Répartition des dossiers</h4>
+        <canvas id="donutChart"></canvas>
+    </div>
+
+</div>
+
+<div class="row mt-4">
+    <!-- Graphique en ligne -->
+    <div class="col-md-12">
+        <h4>Évolution des dossiers</h4>
+        <canvas id="lineChart"></canvas>
+    </div>
+</div>
+
+<script>
+    const labels = {{ labels|safe }};
+    const data = {{ data|safe }};
+
+    // Bar chart
+    new Chart(document.getElementById('barChart'), {
+        type: 'bar',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'Nombre de dossiers',
+                data: data,
+                backgroundColor: ['#007bff', '#ffc107', '#17a2b8', '#28a745'],
+            }]
+        }
+    });
+
+    // Donut chart
+    new Chart(document.getElementById('donutChart'), {
+        type: 'doughnut',
+        data: {
+            labels: labels,
+            datasets: [{
+                data: data,
+                backgroundColor: ['#007bff', '#ffc107', '#17a2b8', '#28a745'],
+            }]
+        }
+    });
+
+    // Line chart
+    new Chart(document.getElementById('lineChart'), {
+        type: 'line',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'Évolution',
+                data: data,
+                borderColor: '#007bff',
+                fill: false,
+                tension: 0.3
+            }]
+        }
+    });
+</script>
+<form method="GET" class="row mb-4">
+
+    <div class="col-md-3">
+        <label>Statut</label>
+        <select name="statut" class="form-control">
+            <option value="">Tous</option>
+            <option value="en_attente">En attente</option>
+            <option value="valide">Validé</option>
+            <option value="en_cours">En cours</option>
+            <option value="traite">Traité</option>
+        </select>
+    </div>
+
+    <div class="col-md-3">
+        <label>Date début</label>
+        <input type="date" name="start" class="form-control">
+    </div>
+
+    <div class="col-md-3">
+        <label>Date fin</label>
+        <input type="date" name="end" class="form-control">
+    </div>
+
+    <div class="col-md-3">
+        <label>&nbsp;</label>
+        <button class="btn btn-primary form-control">Filtrer</button>
+    </div>
+
+</form>
+<style>
+    h4 {
+        font-weight: bold;
+        margin-bottom: 15px;
+    }
+    canvas {
+        background: #fff;
+        padding: 20px;
+        border-radius: 10px;
+    }
+</style>

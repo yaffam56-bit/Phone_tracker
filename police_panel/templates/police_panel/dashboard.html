@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2 class="mb-4">Tableau de bord - Police</h2>
+
+    <table class="table table-bordered table-striped">
+        <thead class="table-dark">
+            <tr>
+                <th>Nom</th>
+                <th>Prénom</th>
+                <th>Numéro</th>
+                <th>IMEI</th>
+                <th>Email</th>
+                <th>Code dossier</th>
+                <th>Statut</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for d in dossiers %}
+            <tr>
+                <td>{{ d.nom }}</td>
+                <td>{{ d.prenom }}</td>
+                <td>{{ d.numero }}</td>
+                <td>{{ d.imei }}</td>
+                <td>{{ d.email }}</td>
+                <td>{{ d.code_dossier }}</td>
+
+                <td>
+                    {% if d.statut == "en_cours" %}
+                        <span class="badge bg-warning text-dark">En cours</span>
+                    {% endif %}
+                </td>
+
+                <td>
+                    <a href="{% url 'police_traite' d.id %}" class="btn btn-success btn-sm">
+                        Marquer traité
+                    </a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="8" class="text-center">Aucun dossier transmis.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
+<form method="GET" class="mb-3">
+    <div class="input-group">
+        <input type="text" name="q" class="form-control"
+               placeholder="Rechercher un dossier..."
+               value="{{ query|default:'' }}">
+        <button class="btn btn-outline-primary">Rechercher</button>
+    </div>
+</form>
+<form method="GET" class="mb-3">
+    <div class="input-group">
+        <input type="text" name="q" class="form-control"
+               placeholder="Rechercher un dossier..."
+               value="{{ query|default:'' }}">
+        <button class="btn btn-outline-primary">Rechercher</button>
+    </div>
+</form>

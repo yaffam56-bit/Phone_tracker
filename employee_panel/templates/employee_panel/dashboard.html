@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2 class="mb-4">Tableau de bord - Employé</h2>
+
+    <table class="table table-bordered table-striped">
+        <thead class="table-dark">
+            <tr>
+                <th>Nom</th>
+                <th>Prénom</th>
+                <th>Numéro</th>
+                <th>IMEI</th>
+                <th>Email</th>
+                <th>Code dossier</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for d in dossiers %}
+            <tr>
+                <td>{{ d.nom }}</td>
+                <td>{{ d.prenom }}</td>
+                <td>{{ d.numero }}</td>
+                <td>{{ d.imei }}</td>
+                <td>{{ d.email }}</td>
+                <td>{{ d.code_dossier }}</td>
+                <td>
+                    <a href="{% url 'valider_dossier' d.id %}" class="btn btn-success btn-sm">
+                        Valider
+                    </a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="7" class="text-center">Aucun dossier en attente.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
+<form method="GET" class="mb-3">
+    <div class="input-group">
+        <input type="text" name="q" class="form-control"
+               placeholder="Rechercher un dossier..."
+               value="{{ query|default:'' }}">
+        <button class="btn btn-outline-primary">Rechercher</button>
+    </div>
+</form>
+from django.db.models import Q
+
+def dashboard(request):
+    query = request.GET.get("q")
+    dossiers = LostPhone.objects.all().order_by("-id")
+
+    if query:
+        dossiers = dossiers.filter(
+            Q(nom__icontains=query) |
+            Q(prenom__icontains=query) |
+            Q(numero__icontains=query) |
+            Q(imei__icontains=query) |
+            Q(email__icontains=query) |
+            Q(code_dossier__icontains=query) |
+            Q(statut__icontains=query)
+        )
+
+    return render(request, "admin_panel/dashboard.html", {"dossiers": dossiers, "query": query})
+<a href="{% url 'export_pdf' d.id %}" class="btn btn-outline-secondary btn-sm">PDF</a>

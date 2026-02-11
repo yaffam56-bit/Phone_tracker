@@ -1,0 +1,26 @@
+<span class="badge bg-primary">Statut</span>
+{% if d.statut == "valide" %}
+    <span class="badge bg-success">Validé</span>
+
+{% elif d.statut == "en_cours" %}
+    <span class="badge bg-warning text-dark">En cours</span>
+
+{% elif d.statut == "rejete" %}
+    <span class="badge bg-danger">Rejeté</span>
+
+{% else %}
+    <span class="badge bg-secondary">En attente</span>
+{% endif %}
+{% if d.statut == "en_attente" %}
+    <span class="badge bg-secondary">En attente</span>
+
+{% elif d.statut == "valide" %}
+    <span class="badge bg-success">Validé</span>
+
+{% elif d.statut == "en_cours" %}
+    <span class="badge bg-warning text-dark">En cours</span>
+
+{% elif d.statut == "rejete" %}
+    <span class="badge bg-danger">Rejeté</span>
+
+{% endif %}

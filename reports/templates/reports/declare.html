@@ -1,0 +1,7 @@
+<h2>Déclarer un téléphone perdu</h2>
+
+<form method="POST">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Envoyer</button>
+</form>
